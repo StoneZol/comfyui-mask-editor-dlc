@@ -178,6 +178,7 @@
 }
 
 .medlc-sampling #maskEditorCanvasContainer,
-.medlc-sampling #maskEditorCanvasContainer * {
+.medlc-sampling #maskEditorCanvasContainer *,
+.medlc-sampling [data-testid="pointer-zone"] {
   cursor: crosshair !important;
 }

@@ -1,6 +1,7 @@
 import { app } from "../../scripts/app.js";
 import { normalizeColor, parseHistory, promoteColor, removeColor } from "./color_history.js";
 import { hexToHsv, hsvToHex } from "./color_math.js";
+import { sampleLayerColor } from "./canvas_sampler.js";
 
 const STORAGE_KEY = "comfyui-mask-editor-dlc.recent-colors.v1";
 const ROOT_SELECTOR = '[data-testid="mask-editor-root"]';
@@ -128,7 +129,32 @@ function detach() {
 
 function onOriginalClick(event) {
   event.preventDefault();
-  openPicker();
+  if (!picker) openPicker();
+}
+
+function onColorHotkey(event) {
+  if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
+  if (event.code !== "KeyC" && event.key?.toLowerCase() !== "c") return;
+  if (!currentInput?.isConnected || !pickerButton?.isConnected) return;
+  const target = event.target;
+  if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]')) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  void pickScreenColor();
+}
+
+function pointInZone(zone, x, y) {
+  if (!zone) return false;
+  const bounds = zone.getBoundingClientRect();
+  return x >= bounds.left && x < bounds.right && y >= bounds.top && y < bounds.bottom;
+}
+
+function sampleCanvasColor(clientX, clientY) {
+  const root = document.querySelector(ROOT_SELECTOR);
+  const zone = root?.querySelector('[data-testid="pointer-zone"]');
+  if (!pointInZone(zone, clientX, clientY)) return null;
+  const canvases = root.querySelectorAll("#maskEditorCanvasContainer canvas");
+  return sampleLayerColor(canvases, clientX, clientY);
 }
 
 function closePicker() {
@@ -161,8 +187,8 @@ function onPickerKey(event) {
 function startCanvasEyedropper() {
   stopCanvasEyedropper?.();
   const root = document.querySelector(ROOT_SELECTOR);
-  const container = root?.querySelector("#maskEditorCanvasContainer");
-  if (!container) return;
+  const zone = root?.querySelector('[data-testid="pointer-zone"]');
+  if (!zone) return;
   root.classList.add("medlc-sampling");
   const stop = () => {
     root.classList.remove("medlc-sampling");
@@ -178,30 +204,13 @@ function startCanvasEyedropper() {
     }
   };
   const sample = (event) => {
-    if (!container.contains(event.target)) {
+    if (!pointInZone(zone, event.clientX, event.clientY)) {
       stop();
       return;
     }
     event.preventDefault();
     event.stopImmediatePropagation();
-    let color = null;
-    const canvases = [...container.querySelectorAll("canvas")];
-    for (const canvas of [canvases[1], canvases[0]]) {
-      if (!canvas) continue;
-      const bounds = canvas.getBoundingClientRect();
-      const x = Math.floor((event.clientX - bounds.left) * canvas.width / bounds.width);
-      const y = Math.floor((event.clientY - bounds.top) * canvas.height / bounds.height);
-      if (x < 0 || y < 0 || x >= canvas.width || y >= canvas.height) continue;
-      try {
-        const pixel = canvas.getContext("2d")?.getImageData(x, y, 1, 1).data;
-        if (pixel && pixel[3] > 0) {
-          color = `#${[...pixel].slice(0, 3).map((part) => part.toString(16).padStart(2, "0")).join("")}`;
-          break;
-        }
-      } catch (error) {
-        console.warn("[Mask Editor DLC] Canvas color sampling failed", error);
-      }
-    }
+    const color = sampleCanvasColor(event.clientX, event.clientY);
     stop();
     if (color) setEditorColor(color);
   };
@@ -436,6 +445,7 @@ app.registerExtension({
   name: "MaskEditor.DLC.ColorHistory",
   setup() {
     installStyles();
+    document.addEventListener("keydown", onColorHotkey, true);
     let scheduled = false;
     const observer = new MutationObserver(() => {
       if (scheduled) return;
