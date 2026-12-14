@@ -1,0 +1,183 @@
+.medlc-picker-button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid rgba(128, 128, 128, .65);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.medlc-picker-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.medlc-color-section {
+  display: grid !important;
+  grid-template-columns: 40px 32px 1fr;
+  column-gap: 10px;
+  row-gap: 8px;
+  align-items: center;
+}
+
+.medlc-color-section > span:first-child,
+.medlc-color-section > .medlc-grid {
+  grid-column: 1 / -1;
+}
+
+.medlc-color-section > .medlc-picker-button {
+  grid-column: 1;
+}
+
+.medlc-eyedropper-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 5px;
+  border: 1px solid rgba(128, 128, 128, .55);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.medlc-eyedropper-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.medlc-picker {
+  position: fixed;
+  z-index: 100000;
+  pointer-events: auto !important;
+  width: 240px;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid rgba(128, 128, 128, .5);
+  border-radius: 10px;
+  background: var(--p-content-background, #252529);
+  color: var(--p-text-color, #f3f3f3);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
+}
+
+.medlc-plane {
+  position: relative;
+  width: 100%;
+  height: 160px;
+  border-radius: 6px;
+  background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.medlc-plane-cursor {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #000;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.medlc-hue {
+  appearance: none;
+  width: 100%;
+  height: 14px;
+  margin: 14px 0 12px;
+  border-radius: 999px;
+  background: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red);
+}
+
+.medlc-hue::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: 0 0 0 1px #000;
+  cursor: pointer;
+}
+
+.medlc-hue::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: 0 0 0 1px #000;
+  cursor: pointer;
+}
+
+.medlc-picker-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.medlc-preview {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 1px solid rgba(128, 128, 128, .5);
+  border-radius: 6px;
+}
+
+.medlc-picker-hex {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid rgba(128, 128, 128, .5);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.medlc-heading {
+  margin: 14px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.medlc-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+  min-height: 25px;
+}
+
+.medlc-grid:empty::before {
+  content: "Пока нет цветов";
+  grid-column: 1 / -1;
+  align-self: center;
+  color: #999;
+  font-size: 11px;
+}
+
+.medlc-swatch {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 2px solid rgba(128, 128, 128, .45);
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.medlc-swatch:hover,
+.medlc-swatch:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.medlc-swatch[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px currentColor;
+}
+
+.medlc-sampling #maskEditorCanvasContainer,
+.medlc-sampling #maskEditorCanvasContainer * {
+  cursor: crosshair !important;
+}
